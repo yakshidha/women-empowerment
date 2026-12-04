@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+    <div>
+      <h1>🛍️ {{ t('mod_products') }}</h1>
+      <p>{{ t('popular_products_sub') }}</p>
+    </div>
+    {% if current_user and current_user['role'] in ('entrepreneur', 'admin') %}
+      <button type="button" class="btn btn-primary" onclick="openModal('addProductModal')">+ {{ t('btn_add_product') }}</button>
+    {% endif %}
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <!-- Search & Filter Bar -->
+    <form method="GET" action="{{ url_for('modules.products') }}" class="card" style="margin-bottom:24px;">
+      <div class="grid-4" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('btn_search') }}</label>
+          <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="{{ t('search_placeholder') }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('product_category') }}</label>
+          <select name="category" class="form-control">
+            <option value="">{{ t('all_categories') }}</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ t_cat(cat) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('district') }}</label>
+          <select name="district" class="form-control">
+            <option value="">{{ t('all_districts') }}</option>
+            {% for d in districts %}
+              <option value="{{ d }}" {{ 'selected' if filters.district == d }}>{{ t_dist(d) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;font-weight:600;">
+            <input type="checkbox" name="verified_only" value="1" {{ 'checked' if filters.verified_only }}> {{ t('verified_only') }}
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_filter') }}</button>
+          <a href="{{ url_for('modules.products') }}" class="btn btn-outline btn-sm">{{ t('btn_reset') }}</a>
+        </div>
+      </div>
+    </form>
+
+    {% if products %}
+      <div class="grid-3">
+        {% for p in products %}
+          <div class="card product-card">
+            <div class="product-img-wrap">
+              <img src="{{ p['image_path'] or '/static/images/prod_tote.svg' }}" alt="{{ p['name'] }}">
+            </div>
+            <div class="product-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-blue">{{ t_cat(p['category']) }}</span>
+                {% if p['seller_verified'] == 'Approved' %}
+                  <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+                {% endif %}
+              </div>
+              <h3 style="font-size:1.06rem;color:var(--purple-900);">{{ p['name'] }}</h3>
+              <p style="font-size:0.87rem;color:var(--text-muted);">{{ p['description'][:105] }}...</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;">
+                <div>
+                  <span class="price-tag">₹{{ '%.0f'|format(p['price']) }}</span>
+                  <small style="color:var(--text-muted);">/ {{ p['unit'] }}</small>
+                </div>
+                <a href="{{ url_for('modules.product_detail', product_id=p['id']) }}" class="btn btn-primary btn-sm">{{ t('btn_view_details') }}</a>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);border-top:1px solid var(--purple-50);padding-top:6px;">
+                <span>{{ p['seller_name'] }} ({{ t_dist(p['seller_district']) }})</span>
+                <span>⭐ {{ '%.1f'|format(p['avg_rating'] or 0) }} ({{ p['review_count'] }})</span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="text-align:center;padding:38px;">
+        <p style="color:var(--text-muted);">No matching products found. Try clearing your filters.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Add Product Modal -->
+{% if current_user and current_user['role'] in ('entrepreneur', 'admin') %}
+<div class="modal-backdrop" id="addProductModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="color:var(--purple-900);">{{ t('btn_add_product') }}</h3>
+      <button type="button" onclick="closeModal('addProductModal')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('modules.add_product') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label">{{ t('product_name') }} *</label>
+        <input type="text" name="name" class="form-control" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">{{ t('product_category') }} *</label>
+          <select name="category" class="form-control">
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ t_cat(cat) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t('product_price') }} *</label>
+          <input type="number" step="1" min="1" name="price" class="form-control" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">{{ t('product_unit') }}</label>
+          <input type="text" name="unit" class="form-control" value="per item">
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t('product_image') }}</label>
+          <input type="file" name="image" accept="image/*" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ t('product_desc') }} *</label>
+        <textarea name="description" rows="3" class="form-control" required></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('addProductModal')">{{ t('btn_cancel') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_add_product') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

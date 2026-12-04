@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1>🤝 {{ t('mod_groups') }}</h1>
+      <p>Connect women with complementary skills, handle bulk orders together, and share business opportunities.</p>
+    </div>
+    {% if current_user %}
+      <button type="button" class="btn btn-primary" onclick="openModal('createGroupModal')">+ {{ t('btn_create_group') }}</button>
+    {% endif %}
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <!-- Groups Directory -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h2 style="font-size:1.3rem;color:var(--purple-900);">Women Entrepreneur Groups ({{ groups|length }})</h2>
+        {% for g in groups %}
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                <h3 style="color:var(--purple-900);">{{ g['name'] }}</h3>
+                <div style="font-size:0.84rem;color:var(--text-muted);">📍 {{ t_dist(g['district']) }} • {{ g['member_count'] }} Members • Lead: {{ g['creator_name'] }}</div>
+              </div>
+              {% if current_user %}
+                {% if g['id'] in joined_ids %}
+                  <form method="POST" action="{{ url_for('modules.leave_group', group_id=g['id']) }}">
+                    <button type="submit" class="btn btn-outline btn-sm">{{ t('btn_leave_group') }}</button>
+                  </form>
+                {% else %}
+                  <form method="POST" action="{{ url_for('modules.join_group', group_id=g['id']) }}">
+                    <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_join_group') }}</button>
+                  </form>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div style="margin:10px 0;"><span class="badge badge-purple">{{ g['focus_skills'] }}</span></div>
+            <p style="font-size:0.89rem;color:var(--text-dark);margin-bottom:10px;">{{ g['description'] }}</p>
+
+            <!-- Members with Skills -->
+            <div style="background:var(--purple-50);padding:10px 12px;border-radius:10px;font-size:0.82rem;margin-bottom:10px;">
+              <strong>Members & Complementary Skills:</strong>
+              <ul style="padding-left:18px;margin-top:4px;">
+                {% for m in group_members_map[g['id']] %}
+                  <li>{{ m['full_name'] }} ({{ t_dist(m['district']) }}) — {{ m['skills'] or 'General Support' }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            {% if current_user and g['id'] in joined_ids %}
+              <form method="POST" action="{{ url_for('modules.add_group_activity', group_id=g['id']) }}" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--purple-100);padding-top:10px;">
+                <strong style="font-size:0.85rem;">Share Bulk Order / Opportunity</strong>
+                <div style="display:flex;gap:8px;">
+                  <select name="activity_type" class="form-control" style="max-width:160px;">
+                    <option value="Bulk Order">Bulk Order</option>
+                    <option value="Opportunity">Opportunity</option>
+                    <option value="Announcement">Announcement</option>
+                  </select>
+                  <input type="text" name="title" class="form-control" placeholder="Title" required>
+                </div>
+                <input type="text" name="details" class="form-control" placeholder="Details (quantity, timeline, skills needed)" required>
+                <button type="submit" class="btn btn-secondary btn-sm" style="align-self:flex-start;">Post to Group Feed</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Group Activity & Bulk Orders Feed -->
+      <div class="card">
+        <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">Group Activities & Bulk Orders</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for act in activities %}
+            <div style="border:1px solid var(--blue-200);background:var(--blue-50);border-radius:12px;padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="badge badge-pink">{{ act['activity_type'] }}</span>
+                <small style="color:var(--text-muted);">{{ act['created_at'][:10] }}</small>
+              </div>
+              <h4 style="color:var(--purple-900);margin-bottom:4px;">{{ act['title'] }}</h4>
+              <p style="font-size:0.86rem;color:var(--text-dark);margin-bottom:6px;">{{ act['details'] }}</p>
+              <small style="color:var(--purple-800);">{{ act['group_name'] }} • Posted by {{ act['author_name'] }}</small>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Create Group Modal -->
+{% if current_user %}
+<div class="modal-backdrop" id="createGroupModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="color:var(--purple-900);">{{ t('btn_create_group') }}</h3>
+      <button type="button" onclick="closeModal('createGroupModal')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('modules.create_group') }}">
+      <div class="form-group">
+        <label class="form-label">Group Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g., Erode Handloom & Tailoring SHG" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ t('district') }}</label>
+        <select name="district" class="form-control">
+          {% for d in districts %}
+            <option value="{{ d }}" {{ 'selected' if current_user['district'] == d }}>{{ t_dist(d) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Focus Skills *</label>
+        <input type="text" name="focus_skills" class="form-control" placeholder="e.g., Tailoring, Packaging, Snacks" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Group Description *</label>
+        <textarea name="description" rows="3" class="form-control" required></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('createGroupModal')">{{ t('btn_cancel') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_create_group') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

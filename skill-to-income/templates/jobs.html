@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>💼 {{ t('mod_jobs') }}</h1>
+    <p>Verified Government, Public Sector, and Women-Friendly Private Job Opportunities across Tamil Nadu.</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <form method="GET" action="{{ url_for('modules.jobs') }}" class="card" style="margin-bottom:24px;">
+      <div class="grid-4" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('btn_search') }}</label>
+          <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Role, qualification, org...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Job Type</label>
+          <select name="job_type" class="form-control">
+            <option value="">{{ t('all_categories') }}</option>
+            <option value="Government" {{ 'selected' if filters.job_type == 'Government' }}>{{ t_cat('Government') }}</option>
+            <option value="Private" {{ 'selected' if filters.job_type == 'Private' }}>{{ t_cat('Private') }}</option>
+            <option value="Apprenticeship" {{ 'selected' if filters.job_type == 'Apprenticeship' }}>{{ t_cat('Apprenticeship') }}</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" value="{{ filters.location }}" placeholder="e.g., Madurai, Tiruppur, Hosur">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_filter') }}</button>
+          <a href="{{ url_for('modules.jobs') }}" class="btn btn-outline btn-sm">{{ t('btn_reset') }}</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid-2">
+      {% for j in jobs %}
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge {{ 'badge-purple' if j['job_type'] == 'Government' else 'badge-blue' }}">{{ t_cat(j['job_type']) }}</span>
+            <span class="badge badge-pink">Deadline: {{ j['deadline'] }}</span>
+          </div>
+          <h3 style="color:var(--purple-900);">{{ j['title'] }}</h3>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--pink-600);">{{ j['organization'] }}</div>
+          <p style="font-size:0.88rem;color:var(--text-muted);">{{ j['description'] }}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--purple-50);padding:10px 12px;border-radius:10px;font-size:0.83rem;">
+            <div><strong>Qualification:</strong> {{ j['qualification'] }}</div>
+            <div><strong>Location:</strong> {{ j['location'] }}</div>
+            <div style="grid-column:span 2;"><strong>Compensation:</strong> {{ j['salary'] }}</div>
+          </div>
+          <div style="margin-top:auto;padding-top:8px;">
+            <a href="{{ j['apply_url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              {{ t('btn_apply_official') }} ↗
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

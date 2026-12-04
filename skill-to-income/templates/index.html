@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="hero-pill">✨ {{ t('hero_badge') }}</span>
+        <h1>{{ t('hero_welcome') }}</h1>
+        <p class="hero-desc">{{ t('hero_intro') }}</p>
+        <div class="hero-cta">
+          {% if current_user %}
+            <a href="{{ url_for('dashboards.dashboard_home') }}" class="btn btn-primary">{{ t('nav_dashboard') }} →</a>
+          {% else %}
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-primary">{{ t('btn_join_now') }} →</a>
+          {% endif %}
+          <a href="{{ url_for('modules.modules_directory') }}" class="btn btn-outline">{{ t('btn_explore_modules') }}</a>
+          <a href="{{ url_for('modules.products') }}" class="btn btn-secondary">{{ t('btn_browse_products') }}</a>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <strong style="color:var(--purple-900);">{{ t('brand_name') }}</strong>
+          <span class="badge badge-pink">Tamil Nadu</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div style="background:var(--pink-50);padding:14px;border-radius:12px;border:1px solid var(--pink-200);">
+            <div style="font-size:1.5rem;">🧵</div>
+            <div style="font-weight:700;font-size:0.9rem;color:var(--purple-900);">{{ t_cat('Tailoring & Embroidery') }}</div>
+          </div>
+          <div style="background:var(--purple-50);padding:14px;border-radius:12px;border:1px solid var(--purple-200);">
+            <div style="font-size:1.5rem;">🥣</div>
+            <div style="font-weight:700;font-size:0.9rem;color:var(--purple-900);">{{ t_cat('Homemade Food & Pickles') }}</div>
+          </div>
+          <div style="background:var(--blue-50);padding:14px;border-radius:12px;border:1px solid var(--blue-200);">
+            <div style="font-size:1.5rem;">🧺</div>
+            <div style="font-weight:700;font-size:0.9rem;color:var(--purple-900);">{{ t_cat('Palm Leaf & Basket Weaving') }}</div>
+          </div>
+          <div style="background:var(--pink-50);padding:14px;border-radius:12px;border:1px solid var(--pink-200);">
+            <div style="font-size:1.5rem;">🧼</div>
+            <div style="font-weight:700;font-size:0.9rem;color:var(--purple-900);">{{ t_cat('Organic Soaps & Cosmetics') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PLATFORM STATISTICS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">👩‍🎨</div>
+        <div>
+          <div class="stat-value">{{ stats.women }}</div>
+          <div class="stat-label">{{ t('stat_women') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">🛍️</div>
+        <div>
+          <div class="stat-value">{{ stats.products }}</div>
+          <div class="stat-label">{{ t('stat_products') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">📦</div>
+        <div>
+          <div class="stat-value">{{ stats.orders }}</div>
+          <div class="stat-label">{{ t('stat_orders') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">📍</div>
+        <div>
+          <div class="stat-value">{{ stats.districts }}</div>
+          <div class="stat-label">{{ t('stat_districts') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED WOMEN ENTREPRENEURS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('featured_women_title') }}</h2>
+      <p>{{ t('featured_women_sub') }}</p>
+    </div>
+    <div class="grid-3">
+      {% for w in featured_women %}
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+            <img src="{{ w['profile_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ w['full_name'] }}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid var(--pink-200);">
+            <div>
+              <h3 style="font-size:1.08rem;color:var(--purple-900);">{{ w['full_name'] }}</h3>
+              <div style="font-size:0.86rem;color:var(--text-muted);">{{ w['locality'] }}, {{ t_dist(w['district']) }}</div>
+              {% if w['verification_status'] == 'Approved' %}
+                <span class="badge badge-verified" style="margin-top:4px;">✔ {{ t('verified_badge') }}</span>
+              {% else %}
+                <span class="badge badge-pending" style="margin-top:4px;">{{ t_status(w['verification_status']) }}</span>
+              {% endif %}
+            </div>
+          </div>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;">{{ w['bio'] or 'Skilled local artisan & entrepreneur.' }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <span class="badge badge-purple">{{ w['skills'] }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:var(--purple-800);border-top:1px solid var(--purple-50);padding-top:10px;">
+            <span>🛍️ {{ w['product_count'] }} {{ t('nav_products') }}</span>
+            <span>⭐ {{ '%.1f'|format(w['avg_rating'] or 0) }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR SKILLS & PRODUCTS -->
+<section class="section" style="background:rgba(255,255,255,0.65);">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('popular_products_title') }}</h2>
+      <p>{{ t('popular_products_sub') }}</p>
+    </div>
+    <div class="grid-3">
+      {% for p in popular_products %}
+        <div class="card product-card">
+          <div class="product-img-wrap">
+            <img src="{{ p['image_path'] or '/static/images/prod_tote.svg' }}" alt="{{ p['name'] }}">
+          </div>
+          <div class="product-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="badge badge-blue">{{ t_cat(p['category']) }}</span>
+              {% if p['seller_verified'] == 'Approved' %}
+                <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+              {% endif %}
+            </div>
+            <h3 style="font-size:1.05rem;color:var(--purple-900);">{{ p['name'] }}</h3>
+            <p style="font-size:0.87rem;color:var(--text-muted);">{{ p['description'][:95] }}...</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;">
+              <div>
+                <span class="price-tag">₹{{ '%.0f'|format(p['price']) }}</span>
+                <small style="color:var(--text-muted);">/ {{ p['unit'] }}</small>
+              </div>
+              <a href="{{ url_for('modules.product_detail', product_id=p['id']) }}" class="btn btn-primary btn-sm">{{ t('btn_view_details') }}</a>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted);border-top:1px solid var(--purple-50);padding-top:6px;">
+              {{ p['seller_name'] }} • {{ t_dist(p['seller_district']) }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:26px;">
+      <a href="{{ url_for('modules.products') }}" class="btn btn-outline">{{ t('btn_browse_products') }} →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('how_it_works_title') }}</h2>
+      <p>{{ t('how_it_works_sub') }}</p>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-step">
+        <div class="flow-num">1</div>
+        <h3 style="font-size:1.02rem;color:var(--purple-900);margin-bottom:6px;">{{ t('step_1') }}</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);">{{ t('step_1_desc') }}</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">2</div>
+        <h3 style="font-size:1.02rem;color:var(--purple-900);margin-bottom:6px;">{{ t('step_2') }}</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);">{{ t('step_2_desc') }}</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">3</div>
+        <h3 style="font-size:1.02rem;color:var(--purple-900);margin-bottom:6px;">{{ t('step_3') }}</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);">{{ t('step_3_desc') }}</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">4</div>
+        <h3 style="font-size:1.02rem;color:var(--purple-900);margin-bottom:6px;">{{ t('step_4') }}</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);">{{ t('step_4_desc') }}</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">5</div>
+        <h3 style="font-size:1.02rem;color:var(--purple-900);margin-bottom:6px;">{{ t('step_5') }}</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);">{{ t('step_5_desc') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT BENEFITS -->
+<section class="section" style="background:linear-gradient(135deg, var(--pink-50), var(--blue-50));">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('benefits_title') }}</h2>
+      <p>{{ t('benefits_sub') }}</p>
+    </div>
+    <div class="grid-4">
+      <div class="card">
+        <div class="stat-icon icon-pink" style="margin-bottom:12px;">🤝</div>
+        <h3 style="font-size:1.05rem;margin-bottom:6px;">{{ t('benefit_1_title') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_1_desc') }}</p>
+      </div>
+      <div class="card">
+        <div class="stat-icon icon-purple" style="margin-bottom:12px;">🌐</div>
+        <h3 style="font-size:1.05rem;margin-bottom:6px;">{{ t('benefit_2_title') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_2_desc') }}</p>
+      </div>
+      <div class="card">
+        <div class="stat-icon icon-blue" style="margin-bottom:12px;">🛡️</div>
+        <h3 style="font-size:1.05rem;margin-bottom:6px;">{{ t('benefit_3_title') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_3_desc') }}</p>
+      </div>
+      <div class="card">
+        <div class="stat-icon icon-pink" style="margin-bottom:12px;">🏛️</div>
+        <h3 style="font-size:1.05rem;margin-bottom:6px;">{{ t('benefit_4_title') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_4_desc') }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT INFORMATION -->
+<section class="section-sm">
+  <div class="container">
+    <div class="card" style="background:linear-gradient(135deg,#ffffff,#f5f3ff);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;">
+      <div style="max-width:600px;">
+        <h2 style="color:var(--purple-900);margin-bottom:6px;">{{ t('contact_title') }}</h2>
+        <p style="color:var(--text-muted);">{{ t('contact_desc') }}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:0.92rem;">
+        <div><strong>{{ t('contact_email_label') }}:</strong> support@skilltoincome.tn.in</div>
+        <div><strong>{{ t('contact_phone_label') }}:</strong> +91 44 2250 1818</div>
+        <div><strong>{{ t('contact_office_label') }}:</strong> {{ t('contact_office_val') }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

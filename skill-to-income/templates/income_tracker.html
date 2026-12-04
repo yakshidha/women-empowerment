@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>📊 {{ t('mod_income') }}</h1>
+    <p>{{ t('daily_income') }} • {{ t('monthly_income') }} • {{ t('estimated_profit') }}</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <!-- Summary KPI Cards -->
+    <div class="stats-grid" style="margin-top:0;margin-bottom:24px;">
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">☀️</div>
+        <div>
+          <div class="stat-value">₹{{ '%.0f'|format(summary.daily_income) }}</div>
+          <div class="stat-label">{{ t('daily_income') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">📅</div>
+        <div>
+          <div class="stat-value">₹{{ '%.0f'|format(summary.monthly_income) }}</div>
+          <div class="stat-label">{{ t('monthly_income') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">💰</div>
+        <div>
+          <div class="stat-value">₹{{ '%.0f'|format(summary.total_earnings) }}</div>
+          <div class="stat-label">{{ t('total_earnings') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">📈</div>
+        <div>
+          <div class="stat-value" style="color:{{ '#15803d' if summary.estimated_profit >= 0 else '#b91c1c' }};">
+            ₹{{ '%.0f'|format(summary.estimated_profit) }}
+          </div>
+          <div class="stat-label">{{ t('estimated_profit') }} ({{ t('business_expenses') }}: ₹{{ '%.0f'|format(summary.total_expenses) }})</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:10px;">Monthly {{ t('type_income') }} vs {{ t('type_expense') }}</h3>
+        <canvas id="monthlyIncomeChart" width="500" height="240" style="width:100%;height:auto;"></canvas>
+        <div style="display:flex;gap:16px;font-size:0.82rem;margin-top:8px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#9333ea;border-radius:2px;"></span> {{ t('type_income') }}</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#38bdf8;border-radius:2px;"></span> {{ t('type_expense') }}</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:10px;">{{ t('type_income') }} Breakdown</h3>
+        <canvas id="categoryIncomeChart" width="460" height="240" style="width:100%;height:auto;"></canvas>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Add Income / Expense Form -->
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:14px;">+ Add {{ t('type_income') }} / {{ t('type_expense') }}</h3>
+        <form method="POST" action="{{ url_for('modules.add_income_entry') }}">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">{{ t('entry_type') }}</label>
+              <select name="entry_type" class="form-control">
+                <option value="income">{{ t('type_income') }}</option>
+                <option value="expense">{{ t('type_expense') }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ t('entry_amount') }} *</label>
+              <input type="number" step="1" min="1" name="amount" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('entry_title') }} *</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g., Saree blouse stitching / Raw thread purchase" required>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">{{ t('product_category') }}</label>
+              <input type="text" name="category" class="form-control" value="Direct Sales">
+            </div>
+            <div class="form-group">
+              <label class="form-label">{{ t('entry_date') }}</label>
+              <input type="date" name="entry_date" class="form-control" value="{{ today_str }}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('order_notes') }}</label>
+            <input type="text" name="notes" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary">{{ t('btn_save') }}</button>
+        </form>
+      </div>
+
+      <!-- Income History -->
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:14px;">{{ t('income_history') }}</h3>
+        {% if entries %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('entry_date') }}</th>
+                  <th>{{ t('entry_title') }}</th>
+                  <th>{{ t('entry_type') }}</th>
+                  <th>{{ t('entry_amount') }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in entries %}
+                  <tr>
+                    <td style="white-space:nowrap;">{{ e['entry_date'] }}</td>
+                    <td>
+                      <strong>{{ e['title'] }}</strong>
+                      <div style="font-size:0.78rem;color:var(--text-muted);">{{ e['category'] }}</div>
+                    </td>
+                    <td>
+                      {% if e['entry_type'] == 'income' %}
+                        <span class="badge badge-verified">{{ t('type_income') }}</span>
+                      {% else %}
+                        <span class="badge badge-pending">{{ t('type_expense') }}</span>
+                      {% endif %}
+                    </td>
+                    <td><strong>₹{{ '%.0f'|format(e['amount']) }}</strong></td>
+                    <td>
+                      <form method="POST" action="{{ url_for('modules.delete_income_entry', entry_id=e['id']) }}">
+                        <button type="submit" class="btn btn-outline btn-sm" title="{{ t('btn_delete') }}">✕</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);">No entries recorded yet. Add your first earning or expense!</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="incomeChartData" type="application/json">{{ chart_json|safe }}</script>
+{% endblock %}

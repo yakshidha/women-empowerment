@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>👩‍🎨 {{ t('mod_women_reg') }}</h1>
+    <p>{{ t('step_1_desc') }}</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">{{ t('my_profile') }}</h2>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('modules.women_registration') }}" enctype="multipart/form-data">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+              <img src="{{ current_user['profile_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ current_user['full_name'] }}"
+                   style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--pink-200);">
+              <div>
+                <strong>{{ current_user['full_name'] }}</strong>
+                <div style="font-size:0.84rem;color:var(--text-muted);">{{ current_user['email'] }} • {{ current_user['mobile'] }}</div>
+                {% if current_user['verification_status'] == 'Approved' %}
+                  <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+                {% else %}
+                  <span class="badge badge-pending">{{ t_status(current_user['verification_status']) }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">{{ t('full_name') }} *</label>
+                <input type="text" name="full_name" class="form-control" value="{{ current_user['full_name'] }}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">{{ t('work_experience') }}</label>
+                <input type="number" name="experience_years" min="0" max="50" class="form-control" value="{{ current_user['experience_years'] or 0 }}">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">{{ t('district') }}</label>
+                <select name="district" class="form-control">
+                  {% for d in districts %}
+                    <option value="{{ d }}" {{ 'selected' if current_user['district'] == d }}>{{ t_dist(d) }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">{{ t('locality') }} *</label>
+                <input type="text" name="locality" class="form-control" value="{{ current_user['locality'] }}" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">{{ t('existing_skills') }}</label>
+              <div class="checkbox-grid" style="margin-bottom:8px;">
+                {% for sk in skills_list %}
+                  <label class="checkbox-pill">
+                    <input type="checkbox" name="skills_check" value="{{ sk }}" {{ 'checked' if sk in user_skills }}>
+                    <span>{{ sk }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <input type="text" name="other_skill" class="form-control" value="{{ other_user_skill }}" placeholder="Additional skills">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">{{ t('profile_photo') }}</label>
+              <input type="file" name="profile_photo" accept="image/*" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">{{ t('about_my_work') }}</label>
+              <textarea name="bio" rows="3" class="form-control">{{ current_user['bio'] }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">{{ t('btn_save') }}</button>
+          </form>
+        {% else %}
+          <p style="color:var(--text-muted);margin-bottom:16px;">{{ t('msg_auth_required') }}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary">{{ t('nav_login') }}</a>
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-outline">{{ t('nav_signup') }}</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div>
+        <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">{{ t('featured_women_title') }} ({{ entrepreneurs|length }})</h2>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          {% for w in entrepreneurs %}
+            <div class="card" style="padding:16px;">
+              <div style="display:flex;gap:12px;align-items:center;">
+                <img src="{{ w['profile_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ w['full_name'] }}"
+                     style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--purple-200);">
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <strong>{{ w['full_name'] }}</strong>
+                    {% if w['verification_status'] == 'Approved' %}
+                      <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+                    {% else %}
+                      <span class="badge badge-pending">{{ t_status(w['verification_status']) }}</span>
+                    {% endif %}
+                  </div>
+                  <div style="font-size:0.84rem;color:var(--text-muted);">{{ w['locality'] }}, {{ t_dist(w['district']) }} • {{ w['experience_years'] }} yrs</div>
+                  <div style="font-size:0.84rem;color:var(--purple-800);margin-top:4px;">{{ w['skills'] }}</div>
+                </div>
+              </div>
+              {% if w['bio'] %}
+                <p style="font-size:0.86rem;color:var(--text-muted);margin-top:8px;">{{ w['bio'] }}</p>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>🗺️ {{ t('mod_talent_map') }}</h1>
+    <p>{{ t('privacy_notice') }}</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="alert alert-info" style="margin-bottom:20px;">
+      <span>🔒 {{ t('privacy_notice') }}</span>
+    </div>
+
+    <!-- Search Filters -->
+    <form method="GET" action="{{ url_for('modules.talent_map') }}" class="card" style="margin-bottom:24px;">
+      <div class="grid-4" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('district') }}</label>
+          <select name="district" class="form-control">
+            <option value="">{{ t('all_districts') }}</option>
+            {% for d in districts %}
+              <option value="{{ d }}" {{ 'selected' if filters.district == d }}>{{ t_dist(d) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('locality') }}</label>
+          <input type="text" name="locality" class="form-control" value="{{ filters.locality }}" placeholder="{{ t('locality_ph') }}">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('existing_skills') }}</label>
+          <input type="text" name="skill" class="form-control" value="{{ filters.skill }}" placeholder="e.g., Tailoring, Pickle, Aari...">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_search') }}</button>
+          <a href="{{ url_for('modules.talent_map') }}" class="btn btn-outline btn-sm">{{ t('btn_reset') }}</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Interactive Tamil Nadu SVG Map -->
+      <div class="tn-map-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:var(--purple-900);">Tamil Nadu District Talent Map</strong>
+          <small style="color:var(--text-muted);">Click a pin to filter district</small>
+        </div>
+        <svg viewBox="0 0 100 105" style="width:100%;max-height:460px;background:#f8fafc;border-radius:12px;border:1px solid var(--blue-200);">
+          <!-- Stylized Tamil Nadu State Silhouette -->
+          <path d="M52,6 L79,9 L76,22 L70,38 L73,53 L64,60 L56,77 L44,86 L31,97 L25,86 L24,70 L18,52 L12,39 L24,33 L33,20 L48,14 Z"
+                fill="#ede9fe" stroke="#7c3aed" stroke-width="1.2"/>
+          <!-- Decorative Grid Lines -->
+          <line x1="0" y1="35" x2="100" y2="35" stroke="#e0f2fe" stroke-width="0.5"/>
+          <line x1="0" y1="70" x2="100" y2="70" stroke="#e0f2fe" stroke-width="0.5"/>
+          <line x1="50" y1="0" x2="50" y2="105" stroke="#e0f2fe" stroke-width="0.5"/>
+
+          {% for pin in map_pins %}
+            <a href="{{ url_for('modules.talent_map', district=pin['district']) }}" class="map-pin-btn">
+              <circle cx="{{ pin['x'] }}" cy="{{ pin['y'] }}" r="4.2"
+                      fill="{{ '#ec4899' if filters.district == pin['district'] else '#7c3aed' }}"
+                      stroke="#ffffff" stroke-width="1"/>
+              <text x="{{ pin['x'] }}" y="{{ pin['y'] + 1.3 }}" text-anchor="middle" font-size="3.4" font-weight="700" fill="#ffffff">{{ pin['count'] }}</text>
+              <text x="{{ pin['x'] }}" y="{{ pin['y'] - 5.2 }}" text-anchor="middle" font-size="3.2" font-weight="700" fill="#3b0764">{{ pin['district'] }}</text>
+            </a>
+          {% endfor %}
+        </svg>
+      </div>
+
+      <!-- Nearby Women Profiles List -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <h3 style="color:var(--purple-900);">{{ t('featured_women_title') }} ({{ profiles|length }})</h3>
+        {% if profiles %}
+          {% for w in profiles %}
+            <div class="card" style="padding:16px;">
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <img src="{{ w['profile_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ w['full_name'] }}"
+                     style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--pink-200);">
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <strong style="font-size:1.05rem;">{{ w['full_name'] }}</strong>
+                    {% if w['verification_status'] == 'Approved' %}
+                      <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+                    {% else %}
+                      <span class="badge badge-pending">{{ t_status(w['verification_status']) }}</span>
+                    {% endif %}
+                  </div>
+                  <div style="font-size:0.86rem;color:var(--text-muted);">📍 {{ w['locality'] }}, {{ t_dist(w['district']) }} • {{ w['experience_years'] }} yrs</div>
+                  <div style="font-size:0.86rem;color:var(--purple-800);font-weight:600;margin-top:4px;">{{ w['skills'] }}</div>
+                  <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">{{ w['bio'] }}</p>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--purple-50);">
+                    <span style="font-size:0.8rem;color:var(--text-muted);">🔒 {{ w['masked_phone'] }} • {{ w['masked_email'] }}</span>
+                    <div style="display:flex;gap:6px;">
+                      <a href="{{ url_for('modules.products', district=w['district']) }}" class="btn btn-outline btn-sm">{{ t('nav_products') }} ({{ w['product_count'] }})</a>
+                      {% if current_user %}
+                        <button type="button" class="btn btn-primary btn-sm"
+                                onclick="openInquiryModal('{{ w['id'] }}', '{{ w['full_name'] }}')">{{ t('btn_send_inquiry') }}</button>
+                      {% else %}
+                        <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-secondary btn-sm">{{ t('nav_login') }}</a>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="card"><p style="color:var(--text-muted);">No entrepreneurs found for that filter.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Safe In-Platform Inquiry Modal -->
+<div class="modal-backdrop" id="inquiryModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="color:var(--purple-900);">{{ t('btn_send_inquiry') }}</h3>
+      <button type="button" onclick="closeModal('inquiryModal')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">To: <strong id="inquiryEntrepreneurName"></strong></p>
+    <form method="POST" action="{{ url_for('modules.send_inquiry') }}">
+      <input type="hidden" name="entrepreneur_id" id="inquiryEntrepreneurId">
+      <div class="form-group">
+        <label class="form-label">Subject *</label>
+        <input type="text" name="subject" class="form-control" placeholder="e.g., Custom blouse stitching inquiry" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message *</label>
+        <textarea name="message" rows="3" class="form-control" placeholder="Share your requirement and preferred delivery date..." required></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('inquiryModal')">{{ t('btn_cancel') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_send_inquiry') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

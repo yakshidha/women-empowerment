@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:760px;">
+    <div class="card">
+      <h1 style="font-size:1.75rem;color:var(--purple-900);margin-bottom:6px;">{{ t('signup_title') }}</h1>
+      <p style="color:var(--text-muted);margin-bottom:20px;">{{ t('signup_subtitle') }}</p>
+
+      <form method="POST" action="{{ url_for('auth.signup') }}">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">{{ t('full_name') }} *</label>
+            <input type="text" name="full_name" class="form-control"
+                   value="{{ form_data.get('full_name', '') }}" placeholder="{{ t('full_name_ph') }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('account_type') }} *</label>
+            <select name="account_type" class="form-control" required>
+              <option value="entrepreneur" {{ 'selected' if form_data.get('account_type') == 'entrepreneur' }}>{{ t('role_entrepreneur') }}</option>
+              <option value="customer" {{ 'selected' if form_data.get('account_type') == 'customer' }}>{{ t('role_customer') }}</option>
+            </select>
+            <small style="color:var(--text-muted);font-size:0.78rem;">{{ t('admin_signup_note') }}</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">{{ t('email_address') }} *</label>
+            <input type="email" name="email" class="form-control"
+                   value="{{ form_data.get('email', '') }}" placeholder="{{ t('email_ph') }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('mobile_number') }} *</label>
+            <input type="tel" name="mobile" class="form-control" pattern="[6-9][0-9]{9}" maxlength="10"
+                   value="{{ form_data.get('mobile', '') }}" placeholder="{{ t('mobile_ph') }}" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">{{ t('password') }} *</label>
+            <div class="password-wrap">
+              <input type="password" id="signupPw" name="password" class="form-control" minlength="6"
+                     placeholder="{{ t('password_ph') }}" required>
+              <button type="button" class="password-toggle"
+                      data-show="{{ t('show_password') }}" data-hide="{{ t('hide_password') }}"
+                      onclick="togglePassword('signupPw', this)">{{ t('show_password') }}</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('confirm_password') }} *</label>
+            <div class="password-wrap">
+              <input type="password" id="signupConfirmPw" name="confirm_password" class="form-control" minlength="6"
+                     placeholder="{{ t('confirm_password_ph') }}" required>
+              <button type="button" class="password-toggle"
+                      data-show="{{ t('show_password') }}" data-hide="{{ t('hide_password') }}"
+                      onclick="togglePassword('signupConfirmPw', this)">{{ t('show_password') }}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">{{ t('district') }} *</label>
+            <select name="district" class="form-control" required>
+              {% for d in districts %}
+                <option value="{{ d }}" {{ 'selected' if form_data.get('district', 'Madurai') == d }}>{{ t_dist(d) }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('locality') }} *</label>
+            <input type="text" name="locality" class="form-control"
+                   value="{{ form_data.get('locality', '') }}" placeholder="{{ t('locality_ph') }}" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">{{ t('existing_skills') }}</label>
+          <div class="checkbox-grid" style="margin-bottom:10px;">
+            {% for sk in skills_list %}
+              <label class="checkbox-pill">
+                <input type="checkbox" name="skills_check" value="{{ sk }}">
+                <span>{{ sk }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <input type="text" name="other_skill" class="form-control"
+                 value="{{ form_data.get('other_skill', '') }}" placeholder="Other skills (optional)">
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.88rem;cursor:pointer;">
+            <input type="checkbox" name="terms" required style="margin-top:4px;">
+            <span>{{ t('terms_agree') }}</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">{{ t('btn_create_account') }}</button>
+      </form>
+
+      <p style="text-align:center;margin-top:16px;font-size:0.9rem;color:var(--text-muted);">
+        {{ t('have_account') }} <a href="{{ url_for('auth.login') }}" style="font-weight:700;">{{ t('link_login') }}</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

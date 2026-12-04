@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#f5d0fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" rx="18" fill="url(#bg)"/>
+  <circle cx="340" cy="50" r="70" fill="#ffffff" opacity="0.18"/>
+  <circle cx="60" cy="240" r="60" fill="#ffffff" opacity="0.14"/>
+  <rect x="115" y="45" width="170" height="140" rx="24" fill="#ffffff" opacity="0.92"/>
+  <path d="M175 82 C175 62 225 62 225 82" fill="none" stroke="#7c3aed" stroke-width="6"/><rect x="160" y="82" width="80" height="75" rx="10" fill="#38bdf8" opacity="0.85"/><circle cx="200" cy="120" r="14" fill="#fbcfe8"/>
+  <rect x="24" y="210" width="352" height="46" rx="12" fill="#ffffff" opacity="0.9"/>
+  <text x="200" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#3b0764">Quilted Cotton Tote</text>
+  <rect x="20" y="18" width="128" height="26" rx="13" fill="#ffffff" opacity="0.92"/>
+  <text x="84" y="35" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#be185d">ECO COTTON</text>
+</svg>

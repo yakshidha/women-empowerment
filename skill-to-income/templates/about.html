@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>{{ t('nav_about') }} & {{ t('all_modules_title') }}</h1>
+    <p>{{ t('hero_intro') }}</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>{{ t('all_modules_title') }}</h2>
+      <p>{{ t('all_modules_sub') }}</p>
+    </div>
+
+    <div class="grid-3">
+      <a href="{{ url_for('modules.women_registration') }}" class="card">
+        <span class="badge badge-pink">Module 04</span>
+        <h3 style="margin:10px 0 6px;">👩‍🎨 {{ t('mod_women_reg') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('step_1_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.products') }}" class="card">
+        <span class="badge badge-purple">Module 05</span>
+        <h3 style="margin:10px 0 6px;">🛍️ {{ t('mod_products') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('popular_products_sub') }}</p>
+      </a>
+      <a href="{{ url_for('modules.talent_map') }}" class="card">
+        <span class="badge badge-blue">Module 06</span>
+        <h3 style="margin:10px 0 6px;">🗺️ {{ t('mod_talent_map') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('privacy_notice') }}</p>
+      </a>
+      <a href="{{ url_for('modules.orders_module') }}" class="card">
+        <span class="badge badge-pink">Module 07</span>
+        <h3 style="margin:10px 0 6px;">📦 {{ t('mod_orders') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('step_4_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.income_tracker') }}" class="card">
+        <span class="badge badge-purple">Module 08</span>
+        <h3 style="margin:10px 0 6px;">📊 {{ t('mod_income') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('daily_income') }} • {{ t('monthly_income') }} • {{ t('estimated_profit') }}</p>
+      </a>
+      <a href="{{ url_for('modules.learning_centre') }}" class="card">
+        <span class="badge badge-blue">Module 09</span>
+        <h3 style="margin:10px 0 6px;">🎓 {{ t('mod_learning') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_2_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.verification') }}" class="card">
+        <span class="badge badge-pink">Module 10</span>
+        <h3 style="margin:10px 0 6px;">✅ {{ t('mod_verification') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_3_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.skill_growth') }}" class="card">
+        <span class="badge badge-purple">Module 11</span>
+        <h3 style="margin:10px 0 6px;">🌱 {{ t('mod_skill_growth') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('step_5_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.groups') }}" class="card">
+        <span class="badge badge-blue">Module 12</span>
+        <h3 style="margin:10px 0 6px;">🤝 {{ t('mod_groups') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('step_3_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.price_calculator') }}" class="card">
+        <span class="badge badge-pink">Module 13</span>
+        <h3 style="margin:10px 0 6px;">🧮 {{ t('mod_pricing') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('total_cost') }} • {{ t('suggested_price') }}</p>
+      </a>
+      <a href="{{ url_for('modules.business_growth') }}" class="card">
+        <span class="badge badge-purple">Module 14</span>
+        <h3 style="margin:10px 0 6px;">📈 {{ t('mod_business_growth') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('step_5_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.feedback') }}" class="card">
+        <span class="badge badge-blue">Module 15</span>
+        <h3 style="margin:10px 0 6px;">⭐ {{ t('mod_feedback') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('rating_label') }}</p>
+      </a>
+      <a href="{{ url_for('modules.support_schemes') }}" class="card">
+        <span class="badge badge-pink">Module 16</span>
+        <h3 style="margin:10px 0 6px;">🏛️ {{ t('mod_schemes') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('benefit_4_desc') }}</p>
+      </a>
+      <a href="{{ url_for('modules.jobs') }}" class="card">
+        <span class="badge badge-purple">Module 17</span>
+        <h3 style="margin:10px 0 6px;">💼 {{ t('mod_jobs') }}</h3>
+        <p style="font-size:0.88rem;color:var(--text-muted);">{{ t('btn_apply_official') }}</p>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

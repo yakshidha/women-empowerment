@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="{{ 'ta' if current_lang == 'ta' else 'en' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ t('brand_name') }} – {{ t('brand_tagline') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="{{ url_for('modules.index') }}" class="brand-logo">
+        <!-- Custom SVG Logo -->
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ec4899"/>
+              <stop offset="0.55" stop-color="#7c3aed"/>
+              <stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#logoGrad)"/>
+          <path d="M24 10C18.5 10 14 14.5 14 20C14 27 24 37 24 37C24 37 34 27 34 20C34 14.5 29.5 10 24 10Z" fill="#ffffff" fill-opacity="0.22"/>
+          <circle cx="24" cy="18" r="4.5" fill="#ffffff"/>
+          <path d="M16 32C16 27.6 19.6 24 24 24C28.4 24 32 27.6 32 32" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M31 14L35 10M35 10H31.5M35 10V13.5" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <span class="brand-title">{{ t('brand_name') }}</span>
+          <span class="brand-sub">{{ t('brand_tagline') }}</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="primaryNavLinks">
+        <li><a href="{{ url_for('modules.index') }}" class="{{ 'active' if request.endpoint == 'modules.index' }}">{{ t('nav_home') }}</a></li>
+        <li><a href="{{ url_for('modules.about') }}" class="{{ 'active' if request.endpoint == 'modules.about' }}">{{ t('nav_about') }}</a></li>
+        <li><a href="{{ url_for('modules.modules_directory') }}" class="{{ 'active' if request.endpoint == 'modules.modules_directory' }}">{{ t('nav_modules') }}</a></li>
+        <li><a href="{{ url_for('modules.products') }}" class="{{ 'active' if 'product' in (request.endpoint or '') }}">{{ t('nav_products') }}</a></li>
+        <li><a href="{{ url_for('modules.talent_map') }}" class="{{ 'active' if request.endpoint == 'modules.talent_map' }}">{{ t('nav_talent_map') }}</a></li>
+        <li><a href="{{ url_for('modules.learning_centre') }}" class="{{ 'active' if request.endpoint == 'modules.learning_centre' }}">{{ t('nav_learning') }}</a></li>
+        {% if current_user %}
+          <li><a href="{{ url_for('dashboards.dashboard_home') }}" class="{{ 'active' if 'dashboard' in (request.endpoint or '') }}">{{ t('nav_dashboard') }}</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">{{ t('nav_logout') }}</a></li>
+        {% else %}
+          <li><a href="{{ url_for('auth.login') }}" class="{{ 'active' if request.endpoint == 'auth.login' }}">{{ t('nav_login') }}</a></li>
+          <li><a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-sm" style="color:#fff;">{{ t('nav_signup') }}</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="{{ t('lang_label') }}">
+          <a href="{{ url_for('auth.set_language', lang='en', next=request.full_path) }}" class="lang-btn {{ 'active' if current_lang == 'en' }}">EN</a>
+          <a href="{{ url_for('auth.set_language', lang='ta', next=request.full_path) }}" class="lang-btn {{ 'active' if current_lang == 'ta' }}">தமிழ்</a>
+        </div>
+        <button type="button" class="mobile-toggle" id="mobileNavToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:800;font-size:1rem;">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 style="font-size:1.25rem;margin-bottom:8px;">{{ t('brand_name') }}</h3>
+          <p style="font-size:0.92rem;color:#f3e8ff;margin-bottom:12px;">{{ t('hero_intro') }}</p>
+          <span class="badge badge-blue">{{ t('hero_badge') }}</span>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px;">{{ t('nav_modules') }}</h4>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;">
+            <li><a href="{{ url_for('modules.products') }}">{{ t('mod_products') }}</a></li>
+            <li><a href="{{ url_for('modules.talent_map') }}">{{ t('mod_talent_map') }}</a></li>
+            <li><a href="{{ url_for('modules.learning_centre') }}">{{ t('mod_learning') }}</a></li>
+            <li><a href="{{ url_for('modules.support_schemes') }}">{{ t('mod_schemes') }}</a></li>
+            <li><a href="{{ url_for('modules.jobs') }}">{{ t('mod_jobs') }}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px;">{{ t('contact_title') }}</h4>
+          <p style="font-size:0.88rem;color:#e0f2fe;margin-bottom:6px;"><strong>{{ t('contact_email_label') }}:</strong> support@skilltoincome.tn.in</p>
+          <p style="font-size:0.88rem;color:#e0f2fe;margin-bottom:6px;"><strong>{{ t('contact_phone_label') }}:</strong> +91 44 2250 1818</p>
+          <p style="font-size:0.86rem;color:#f3e8ff;">{{ t('contact_office_val') }}</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2026 {{ t('footer_rights') }}
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

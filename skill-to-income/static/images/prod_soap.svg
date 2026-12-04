@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="280" rx="18" fill="url(#bg)"/>
+  <circle cx="340" cy="50" r="70" fill="#ffffff" opacity="0.18"/>
+  <circle cx="60" cy="240" r="60" fill="#ffffff" opacity="0.14"/>
+  <rect x="115" y="45" width="170" height="140" rx="24" fill="#ffffff" opacity="0.92"/>
+  <rect x="158" y="88" width="84" height="52" rx="14" fill="#22c55e" opacity="0.78"/><rect x="172" y="102" width="84" height="52" rx="14" fill="#facc15" opacity="0.78"/>
+  <rect x="24" y="210" width="352" height="46" rx="12" fill="#ffffff" opacity="0.9"/>
+  <text x="200" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#3b0764">Neem & Turmeric Soap</text>
+  <rect x="20" y="18" width="128" height="26" rx="13" fill="#ffffff" opacity="0.92"/>
+  <text x="84" y="35" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#be185d">100% HERBAL</text>
+</svg>

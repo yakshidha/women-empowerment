@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container dashboard-shell">
+  <aside class="dash-sidebar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="{{ current_user['profile_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ current_user['full_name'] }}"
+           style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--pink-200);">
+      <div>
+        <strong style="font-size:0.98rem;">{{ current_user['full_name'] }}</strong>
+        <div style="font-size:0.78rem;color:var(--text-muted);">{{ t('role_entrepreneur') }} • {{ t_dist(current_user['district']) }}</div>
+        {% if current_user['verification_status'] == 'Approved' %}
+          <span class="badge badge-verified" style="margin-top:4px;">✔ {{ t('verified_badge') }}</span>
+        {% else %}
+          <span class="badge badge-pending" style="margin-top:4px;">{{ t_status(current_user['verification_status']) }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <nav class="dash-nav">
+      <a href="{{ url_for('dashboards.entrepreneur_dashboard') }}" class="active">🏠 {{ t('dash_entrepreneur') }}</a>
+      <a href="{{ url_for('modules.women_registration') }}">👩‍🎨 {{ t('my_profile') }}</a>
+      <a href="#my-products">🛍️ {{ t('my_products') }}</a>
+      <a href="{{ url_for('modules.orders_module') }}">📦 {{ t('customer_orders') }} ({{ metrics.pending_orders }})</a>
+      <a href="{{ url_for('modules.income_tracker') }}">📊 {{ t('income_tracker') }}</a>
+      <a href="{{ url_for('modules.learning_centre') }}">🎓 {{ t('learning_centre') }}</a>
+      <a href="{{ url_for('modules.verification') }}">✅ {{ t('skill_verification') }}</a>
+      <a href="{{ url_for('modules.business_growth') }}">📈 {{ t('business_growth') }}</a>
+      <a href="{{ url_for('modules.skill_growth') }}">🌱 {{ t('skill_growth') }}</a>
+      <a href="{{ url_for('modules.groups') }}">🤝 {{ t('group_collaboration') }}</a>
+      <a href="{{ url_for('modules.price_calculator') }}">🧮 {{ t('price_calculator') }}</a>
+      <a href="{{ url_for('modules.support_schemes') }}">🏛️ {{ t('mod_schemes') }}</a>
+      <a href="{{ url_for('modules.jobs') }}">💼 {{ t('mod_jobs') }}</a>
+    </nav>
+  </aside>
+
+  <div style="display:flex;flex-direction:column;gap:22px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h1 style="font-size:1.7rem;color:var(--purple-900);">{{ t('dash_entrepreneur') }}</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;">{{ current_user['skills'] or 'Update your skills in My Profile' }}</p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="openModal('dashAddProductModal')">+ {{ t('btn_add_product') }}</button>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="stats-grid" style="margin-top:0;">
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">🛍️</div>
+        <div>
+          <div class="stat-value">{{ metrics.products }}</div>
+          <div class="stat-label">{{ t('my_products') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">📦</div>
+        <div>
+          <div class="stat-value">{{ metrics.total_orders }}</div>
+          <div class="stat-label">{{ t('customer_orders') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">💰</div>
+        <div>
+          <div class="stat-value">₹{{ '%.0f'|format(metrics.total_income) }}</div>
+          <div class="stat-label">{{ t('total_earnings') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">🎓</div>
+        <div>
+          <div class="stat-value">{{ completed_lessons }}</div>
+          <div class="stat-label">{{ t('btn_completed') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Customer Orders -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="font-size:1.25rem;color:var(--purple-900);">{{ t('customer_orders') }}</h2>
+        <a href="{{ url_for('modules.orders_module') }}" class="btn btn-outline btn-sm">{{ t('btn_view_details') }} →</a>
+      </div>
+      {% if my_orders %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{{ t('product_name') }}</th>
+                <th>{{ t('role_customer') }}</th>
+                <th>{{ t('quantity') }}</th>
+                <th>{{ t('total_amount') }}</th>
+                <th>{{ t('order_status') }}</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in my_orders[:6] %}
+                <tr>
+                  <td>#{{ o['id'] }}</td>
+                  <td><strong>{{ o['product_name'] }}</strong></td>
+                  <td>{{ o['customer_name'] }} ({{ t_dist(o['customer_district']) }})</td>
+                  <td>{{ o['quantity'] }}</td>
+                  <td><strong>₹{{ '%.0f'|format(o['total_amount']) }}</strong></td>
+                  <td><span class="badge {{ 'badge-verified' if o['status']=='Delivered' else ('badge-rejected' if o['status']=='Rejected' else 'badge-blue') }}">{{ t_status(o['status']) }}</span></td>
+                  <td>
+                    {% if o['status'] == 'Pending' %}
+                      <div style="display:flex;gap:4px;">
+                        <form method="POST" action="{{ url_for('modules.update_order_status', order_id=o['id']) }}">
+                          <input type="hidden" name="status" value="Accepted">
+                          <button type="submit" class="btn btn-success btn-sm">{{ t('btn_accept') }}</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('modules.update_order_status', order_id=o['id']) }}">
+                          <input type="hidden" name="status" value="Rejected">
+                          <button type="submit" class="btn btn-danger btn-sm">{{ t('btn_reject') }}</button>
+                        </form>
+                      </div>
+                    {% elif o['status'] == 'Accepted' %}
+                      <form method="POST" action="{{ url_for('modules.update_order_status', order_id=o['id']) }}">
+                        <input type="hidden" name="status" value="Preparing">
+                        <button type="submit" class="btn btn-secondary btn-sm">{{ t('btn_preparing') }}</button>
+                      </form>
+                    {% elif o['status'] == 'Preparing' %}
+                      <form method="POST" action="{{ url_for('modules.update_order_status', order_id=o['id']) }}">
+                        <input type="hidden" name="status" value="Delivered">
+                        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_delivered') }}</button>
+                      </form>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted);">No orders yet. Share your products to start receiving orders!</p>
+      {% endif %}
+    </div>
+
+    <!-- My Products -->
+    <div class="card" id="my-products">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="font-size:1.25rem;color:var(--purple-900);">{{ t('my_products') }} ({{ my_products|length }})</h2>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openModal('dashAddProductModal')">+ {{ t('btn_add_product') }}</button>
+      </div>
+      {% if my_products %}
+        <div class="grid-3">
+          {% for p in my_products %}
+            <div class="card product-card">
+              <div class="product-img-wrap" style="height:140px;">
+                <img src="{{ p['image_path'] or '/static/images/prod_tote.svg' }}" alt="{{ p['name'] }}">
+              </div>
+              <div class="product-body">
+                <span class="badge badge-blue">{{ t_cat(p['category']) }}</span>
+                <strong style="color:var(--purple-900);">{{ p['name'] }}</strong>
+                <div class="price-tag" style="font-size:1.05rem;">₹{{ '%.0f'|format(p['price']) }} <small style="color:var(--text-muted);font-weight:400;">/ {{ p['unit'] }}</small></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted);">You haven't listed any products yet. Click "+ {{ t('btn_add_product') }}" above!</p>
+      {% endif %}
+    </div>
+
+    <!-- Safe Inquiries & Customer Feedback -->
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">Safe Customer Inquiries ({{ inquiries|length }})</h3>
+        {% if inquiries %}
+          {% for inq in inquiries %}
+            <div style="border-bottom:1px solid var(--purple-50);padding:8px 0;">
+              <strong>{{ inq['subject'] }}</strong>
+              <p style="font-size:0.85rem;color:var(--text-muted);">{{ inq['message'] }}</p>
+              <small style="color:var(--purple-600);">From {{ inq['sender_name'] }} ({{ t_dist(inq['sender_district']) }}) • {{ inq['created_at'][:10] }}</small>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text-muted);font-size:0.9rem;">No direct inquiries yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">{{ t('customer_feedback') }} ({{ my_reviews|length }})</h3>
+        {% if my_reviews %}
+          {% for r in my_reviews[:4] %}
+            <div style="border-bottom:1px solid var(--purple-50);padding:8px 0;">
+              <div style="display:flex;justify-content:space-between;">
+                <strong>{{ r['product_name'] }}</strong>
+                <span style="color:#f59e0b;">{{ '★' * r['rating'] }}</span>
+              </div>
+              <p style="font-size:0.85rem;color:var(--text-muted);">{{ r['review_text'] }}</p>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--text-muted);font-size:0.9rem;">No customer reviews received yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-backdrop" id="dashAddProductModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="color:var(--purple-900);">{{ t('btn_add_product') }}</h3>
+      <button type="button" onclick="closeModal('dashAddProductModal')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('modules.add_product') }}" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label">{{ t('product_name') }} *</label>
+        <input type="text" name="name" class="form-control" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">{{ t('product_category') }}</label>
+          <select name="category" class="form-control">
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ t_cat(cat) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t('product_price') }} *</label>
+          <input type="number" name="price" min="1" step="1" class="form-control" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">{{ t('product_unit') }}</label>
+          <input type="text" name="unit" class="form-control" value="per item">
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ t('product_image') }}</label>
+          <input type="file" name="image" accept="image/*" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ t('product_desc') }} *</label>
+        <textarea name="description" rows="3" class="form-control" required></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('dashAddProductModal')">{{ t('btn_cancel') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_add_product') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

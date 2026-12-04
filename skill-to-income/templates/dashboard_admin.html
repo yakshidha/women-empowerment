@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container dashboard-shell">
+  <aside class="dash-sidebar">
+    <div>
+      <span class="badge badge-purple" style="margin-bottom:6px;">{{ t('role_admin') }}</span>
+      <h3 style="color:var(--purple-900);">{{ current_user['full_name'] }}</h3>
+    </div>
+    <nav class="dash-nav">
+      <a href="#admin-verifications" class="active">✅ {{ t('review_verification') }} ({{ stats.pending_verifications }})</a>
+      <a href="#admin-users">👥 {{ t('manage_users') }}</a>
+      <a href="#admin-products">🛍️ {{ t('manage_products') }}</a>
+      <a href="#admin-orders">📦 {{ t('manage_orders') }}</a>
+      <a href="#admin-learning">🎓 {{ t('manage_learning') }}</a>
+      <a href="#admin-support">🏛️ {{ t('manage_support') }}</a>
+      <a href="#admin-activity">📋 {{ t('monitor_activity') }}</a>
+    </nav>
+  </aside>
+
+  <div style="display:flex;flex-direction:column;gap:24px;">
+    <h1 style="font-size:1.7rem;color:var(--purple-900);">{{ t('dash_admin') }}</h1>
+
+    <div class="stats-grid" style="margin-top:0;">
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">👥</div>
+        <div>
+          <div class="stat-value">{{ stats.users }}</div>
+          <div class="stat-label">{{ t('manage_users') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">🛍️</div>
+        <div>
+          <div class="stat-value">{{ stats.products }}</div>
+          <div class="stat-label">{{ t('manage_products') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">📦</div>
+        <div>
+          <div class="stat-value">{{ stats.orders }}</div>
+          <div class="stat-label">{{ t('manage_orders') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon icon-pink">✅</div>
+        <div>
+          <div class="stat-value">{{ stats.pending_verifications }}</div>
+          <div class="stat-label">{{ t('status_Pending') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review Skill Verification -->
+    <div class="card" id="admin-verifications">
+      <h2 style="font-size:1.25rem;color:var(--purple-900);margin-bottom:14px;">{{ t('review_verification') }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entrepreneur</th>
+              <th>{{ t('skill_to_verify') }}</th>
+              <th>Sample & Certificate</th>
+              <th>Status</th>
+              <th>Review Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in verifications %}
+              <tr>
+                <td><strong>{{ v['full_name'] }}</strong><br><small>{{ v['locality'] }}, {{ t_dist(v['district']) }}</small></td>
+                <td><strong>{{ v['skill_name'] }}</strong><br><small style="color:var(--text-muted);">{{ v['work_sample_desc'] }}</small></td>
+                <td>
+                  {% if v['work_sample_file'] %}<a href="{{ v['work_sample_file'] }}" target="_blank" class="badge badge-blue">Sample ↗</a>{% endif %}
+                  {% if v['certificate_file'] %}<a href="{{ v['certificate_file'] }}" target="_blank" class="badge badge-purple">Cert ↗</a>{% endif %}
+                </td>
+                <td>
+                  <span class="badge {{ 'badge-verified' if v['status']=='Approved' else ('badge-rejected' if v['status']=='Rejected' else 'badge-pending') }}">
+                    {{ t_status(v['status']) }}
+                  </span>
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('dashboards.admin_review_verification', ver_id=v['id']) }}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <input type="text" name="admin_remarks" class="form-control" style="padding:5px 8px;font-size:0.8rem;max-width:160px;" placeholder="Remarks" value="{{ v['admin_remarks'] }}">
+                    <button type="submit" name="decision" value="Approved" class="btn btn-success btn-sm">{{ t('btn_approve') }}</button>
+                    <button type="submit" name="decision" value="Rejected" class="btn btn-danger btn-sm">{{ t('btn_reject') }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Manage Users -->
+    <div class="card" id="admin-users">
+      <h2 style="font-size:1.25rem;color:var(--purple-900);margin-bottom:14px;">{{ t('manage_users') }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('full_name') }}</th>
+              <th>Role</th>
+              <th>{{ t('district') }}</th>
+              <th>Verification</th>
+              <th>State</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td><strong>{{ u['full_name'] }}</strong><br><small>{{ u['email'] }}</small></td>
+                <td><span class="badge badge-purple">{{ u['role'] }}</span></td>
+                <td>{{ t_dist(u['district']) }}</td>
+                <td>{{ t_status(u['verification_status']) }}</td>
+                <td>{{ 'Active' if u['is_active'] else 'Disabled' }}</td>
+                <td>
+                  {% if u['id'] != current_user['id'] %}
+                    <form method="POST" action="{{ url_for('dashboards.admin_toggle_user', user_id=u['id']) }}">
+                      <button type="submit" class="btn btn-outline btn-sm">{{ 'Disable' if u['is_active'] else 'Enable' }}</button>
+                    </form>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Manage Products & Orders -->
+    <div class="grid-2">
+      <div class="card" id="admin-products">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">{{ t('manage_products') }} ({{ products|length }})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Product</th><th>Seller</th><th>Price</th><th></th></tr></thead>
+            <tbody>
+              {% for p in products %}
+                {% if p['is_available'] %}
+                <tr>
+                  <td>{{ p['name'] }}</td>
+                  <td>{{ p['seller_name'] }}</td>
+                  <td>₹{{ '%.0f'|format(p['price']) }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('dashboards.admin_delete_product', product_id=p['id']) }}">
+                      <button type="submit" class="btn btn-danger btn-sm">{{ t('btn_delete') }}</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="admin-orders">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">{{ t('manage_orders') }} ({{ orders|length }})</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for o in orders[:10] %}
+                <tr>
+                  <td>#{{ o['id'] }}</td>
+                  <td>{{ o['product_name'] }}<br><small>{{ o['customer_name'] }} → {{ o['seller_name'] }}</small></td>
+                  <td>₹{{ '%.0f'|format(o['total_amount']) }}</td>
+                  <td><span class="badge badge-blue">{{ t_status(o['status']) }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Learning & Support Info -->
+    <div class="grid-2">
+      <div class="card" id="admin-learning">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">+ {{ t('manage_learning') }}</h3>
+        <form method="POST" action="{{ url_for('dashboards.admin_add_learning') }}">
+          <div class="form-group">
+            <label class="form-label">Title (English) *</label>
+            <input type="text" name="title_en" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Title (Tamil)</label>
+            <input type="text" name="title_ta" class="form-control">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-control">
+                <option value="Tailoring">Tailoring</option>
+                <option value="Cooking">Cooking</option>
+                <option value="Handicraft">Handicraft</option>
+                <option value="Digital Marketing">Digital Marketing</option>
+                <option value="Business Management">Business Management</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Language Tag</label>
+              <input type="text" name="language_tag" class="form-control" value="Tamil & English">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Summary (English) *</label>
+            <textarea name="summary_en" rows="2" class="form-control" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_submit') }}</button>
+        </form>
+      </div>
+
+      <div class="card" id="admin-support">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">+ Add Support Scheme / Job</h3>
+        <form method="POST" action="{{ url_for('dashboards.admin_add_scheme') }}" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--purple-100);">
+          <strong style="font-size:0.86rem;display:block;margin-bottom:8px;">Add Govt / NGO Scheme</strong>
+          <div class="grid-2">
+            <input type="text" name="name_en" class="form-control" placeholder="Scheme Name (EN) *" required>
+            <select name="provider_type" class="form-control">
+              <option value="Tamil Nadu Govt">Tamil Nadu Govt</option>
+              <option value="Central Govt">Central Govt</option>
+              <option value="SHG Support">SHG Support</option>
+              <option value="NGO">NGO</option>
+              <option value="Private">Private</option>
+            </select>
+          </div>
+          <input type="text" name="benefit_en" class="form-control" style="margin-top:8px;" placeholder="Benefit summary *" required>
+          <input type="url" name="official_url" class="form-control" style="margin-top:8px;" placeholder="https://official.gov.in *" required>
+          <button type="submit" class="btn btn-secondary btn-sm" style="margin-top:8px;">Add Scheme</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('dashboards.admin_add_job') }}">
+          <strong style="font-size:0.86rem;display:block;margin-bottom:8px;">Add Verified Job Listing</strong>
+          <div class="grid-2">
+            <input type="text" name="title" class="form-control" placeholder="Job Title *" required>
+            <input type="text" name="organization" class="form-control" placeholder="Organization *" required>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="text" name="qualification" class="form-control" placeholder="Qualification *" required>
+            <input type="text" name="location" class="form-control" placeholder="District/Location *" required>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="date" name="deadline" class="form-control" required>
+            <input type="url" name="apply_url" class="form-control" placeholder="https://apply-link *" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">Add Job</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Platform Activity Monitor -->
+    <div class="card" id="admin-activity">
+      <h2 style="font-size:1.25rem;color:var(--purple-900);margin-bottom:12px;">{{ t('monitor_activity') }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            {% for log in activity_logs %}
+              <tr>
+                <td style="white-space:nowrap;">{{ log['created_at'] }}</td>
+                <td><span class="badge badge-pink">{{ log['action_type'] }}</span></td>
+                <td>{{ log['description'] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

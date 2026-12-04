@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:940px;">
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <h1 style="font-size:1.7rem;color:var(--purple-900);margin-bottom:6px;">{{ t('login_title') }}</h1>
+        <p style="color:var(--text-muted);font-size:0.93rem;margin-bottom:20px;">{{ t('login_subtitle') }}</p>
+
+        <form method="POST" action="{{ url_for('auth.login', next=next_page) }}">
+          <div class="form-group">
+            <label class="form-label" for="loginIdentifier">{{ t('email_or_mobile') }}</label>
+            <input type="text" id="loginIdentifier" name="identifier" class="form-control"
+                   value="{{ identifier or '' }}" placeholder="{{ t('email_or_mobile_ph') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">{{ t('password') }}</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" name="password" class="form-control"
+                     placeholder="{{ t('password_ph') }}" required>
+              <button type="button" class="password-toggle"
+                      data-show="{{ t('show_password') }}" data-hide="{{ t('hide_password') }}"
+                      onclick="togglePassword('loginPassword', this)">{{ t('show_password') }}</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:0.88rem;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" name="remember"> {{ t('remember_me') }}
+            </label>
+            <button type="button" onclick="openModal('forgotModal')"
+                    style="background:none;border:none;color:var(--pink-600);font-weight:700;cursor:pointer;">
+              {{ t('forgot_password') }}
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">{{ t('btn_login') }}</button>
+        </form>
+
+        <p style="text-align:center;margin-top:16px;font-size:0.9rem;color:var(--text-muted);">
+          {{ t('no_account') }} <a href="{{ url_for('auth.signup') }}" style="font-weight:700;">{{ t('link_signup') }}</a>
+        </p>
+      </div>
+
+      <!-- Demo Accounts Panel for Project Demonstration -->
+      <div class="card" style="background:linear-gradient(135deg, var(--purple-50), var(--blue-50));">
+        <span class="badge badge-purple" style="margin-bottom:10px;">Demo Quick-Fill Accounts</span>
+        <h3 style="color:var(--purple-900);margin-bottom:8px;">MCA Project Demonstration</h3>
+        <p style="font-size:0.87rem;color:var(--text-muted);margin-bottom:16px;">
+          Click any role below to auto-fill credentials and explore its dedicated dashboard.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>👩‍🎨 {{ t('role_entrepreneur') }}</strong>
+                <div style="font-size:0.82rem;color:var(--text-muted);">kavitha@skilltoincome.in / Pass@123</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm"
+                      onclick="fillDemoAccount('kavitha@skilltoincome.in', 'Pass@123')">Fill</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>🛍️ {{ t('role_customer') }}</strong>
+                <div style="font-size:0.82rem;color:var(--text-muted);">customer@skilltoincome.in / Pass@123</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm"
+                      onclick="fillDemoAccount('customer@skilltoincome.in', 'Pass@123')">Fill</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong>🛡️ {{ t('role_admin') }}</strong>
+                <div style="font-size:0.82rem;color:var(--text-muted);">admin@skilltoincome.in / Admin@123</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm"
+                      onclick="fillDemoAccount('admin@skilltoincome.in', 'Admin@123')">Fill</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Forgot Password Modal -->
+<div class="modal-backdrop" id="forgotModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="color:var(--purple-900);">{{ t('forgot_modal_title') }}</h3>
+      <button type="button" onclick="closeModal('forgotModal')" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;">{{ t('forgot_modal_desc') }}</p>
+    <form method="POST" action="{{ url_for('auth.forgot_password') }}">
+      <div class="form-group">
+        <label class="form-label">{{ t('email_address') }}</label>
+        <input type="email" name="email" class="form-control" placeholder="{{ t('email_ph') }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ t('mobile_number') }}</label>
+        <input type="text" name="mobile" class="form-control" placeholder="{{ t('mobile_ph') }}" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ t('new_password') }}</label>
+        <input type="password" name="new_password" class="form-control" minlength="6" placeholder="{{ t('password_ph') }}" required>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('forgotModal')">{{ t('btn_cancel') }}</button>
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_reset_password') }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

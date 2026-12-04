@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1>📈 {{ t('mod_business_growth') }}</h1>
+      <p>Order performance insights, Tamil Nadu seasonal opportunities, and monthly business goals.</p>
+    </div>
+    <button type="button" class="btn btn-outline no-print" onclick="window.print()">🖨️ Print Growth Report</button>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <!-- Monthly Business Goal Progress -->
+    <div class="grid-2" style="margin-bottom:24px;align-items:start;">
+      <div class="card">
+        <span class="badge badge-pink" style="margin-bottom:8px;">{{ goal['month_label'] if goal else 'Current Month' }}</span>
+        <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">Monthly Business Goal Progress</h2>
+
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;margin-bottom:6px;">
+            <span>Revenue Progress</span>
+            <span>₹{{ '%.0f'|format(order_stats['total_revenue']) }} / ₹{{ '%.0f'|format(goal['target_revenue'] if goal else 12000) }} ({{ rev_pct }}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ rev_pct }}%;"></div></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;margin-bottom:6px;">
+            <span>Orders Progress</span>
+            <span>{{ order_stats['total_orders'] }} / {{ goal['target_orders'] if goal else 20 }} ({{ ord_pct }}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:{{ ord_pct }}%;"></div></div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <h3 style="color:var(--purple-900);margin-bottom:12px;">Update Monthly Goal</h3>
+        {% if current_user %}
+          <form method="POST" action="{{ url_for('modules.save_business_goal') }}">
+            <div class="form-group">
+              <label class="form-label">Target Month</label>
+              <input type="text" name="month_label" class="form-control" value="{{ goal['month_label'] if goal else 'December 2026' }}" required>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Target Revenue (₹)</label>
+                <input type="number" name="target_revenue" min="1000" step="500" class="form-control" value="{{ goal['target_revenue']|int if goal else 15000 }}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Orders</label>
+                <input type="number" name="target_orders" min="1" class="form-control" value="{{ goal['target_orders'] if goal else 25 }}" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_save') }}</button>
+          </form>
+        {% else %}
+          <p style="color:var(--text-muted);margin-bottom:10px;">{{ t('msg_auth_required') }}</p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary btn-sm">{{ t('nav_login') }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Popular Products from Order Analysis -->
+    <div class="card" style="margin-bottom:24px;">
+      <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">Top Performing Products (Order Analysis)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('product_name') }}</th>
+              <th>{{ t('product_category') }}</th>
+              <th>Units Ordered</th>
+              <th>Revenue Generated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tp in top_products %}
+              <tr>
+                <td><strong>{{ tp['name'] }}</strong></td>
+                <td><span class="badge badge-blue">{{ t_cat(tp['category']) }}</span></td>
+                <td>{{ tp['units_sold'] }}</td>
+                <td><strong style="color:var(--pink-600);">₹{{ '%.0f'|format(tp['revenue']) }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tamil Nadu Festival & Seasonal Suggestions -->
+    <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">Festival & Seasonal Product Opportunities (Tamil Nadu)</h2>
+    <div class="grid-2">
+      {% for s in seasonal_plan %}
+        <div class="card">
+          <span class="badge badge-purple" style="margin-bottom:8px;">{{ s.season_ta if current_lang == 'ta' else s.season }}</span>
+          <p style="font-size:0.93rem;color:var(--text-dark);">{{ s.items_ta if current_lang == 'ta' else s.items }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

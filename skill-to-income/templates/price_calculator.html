@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>🧮 {{ t('mod_pricing') }}</h1>
+    <p>{{ t('calculator_disclaimer') }}</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="alert alert-info" style="margin-bottom:20px;">
+      <span>ℹ️ {{ t('calculator_disclaimer') }}</span>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:28px;align-items:start;">
+      <div class="card">
+        <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">{{ t('mod_pricing') }}</h2>
+        <form id="pricingCalcForm">
+          <div class="form-group">
+            <label class="form-label">{{ t('material_cost') }}</label>
+            <input type="number" id="calcMaterial" class="form-control" value="250" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('working_charges') }}</label>
+            <input type="number" id="calcLabor" class="form-control" value="180" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('other_expenses') }}</label>
+            <input type="number" id="calcOther" class="form-control" value="40" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">{{ t('profit_margin_pct') }}</label>
+            <input type="number" id="calcMargin" class="form-control" value="25" min="0" max="200" step="1">
+          </div>
+          <button type="submit" class="btn btn-primary">{{ t('btn_calculate') }}</button>
+        </form>
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg, var(--pink-50), var(--purple-50));">
+        <h3 style="color:var(--purple-900);margin-bottom:16px;">Pricing Breakdown</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;padding:12px;background:#fff;border-radius:10px;">
+            <span>{{ t('total_cost') }}</span>
+            <strong id="outTotalCost">₹470.00</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:12px;background:#fff;border-radius:10px;">
+            <span>{{ t('estimated_profit_unit') }}</span>
+            <strong id="outProfitUnit" style="color:#15803d;">₹117.50</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:18px;background:linear-gradient(135deg,var(--pink-500),var(--purple-600));color:#fff;border-radius:14px;">
+            <span style="font-size:1.05rem;font-weight:700;">{{ t('suggested_price') }}</span>
+            <strong id="outSuggestedPrice" style="font-size:1.7rem;">₹588</strong>
+          </div>
+        </div>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-top:14px;">
+          Formula: Total Cost = Materials + Labour + Other Expenses. Suggested Price = Total Cost × (1 + Profit Margin %).
+        </p>
+      </div>
+    </div>
+
+    <!-- Reference Market Price Comparison -->
+    <div class="card">
+      <h2 style="font-size:1.3rem;color:var(--purple-900);margin-bottom:14px;">{{ t('market_comparison') }}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('product_category') }}</th>
+              <th>Local Market Range</th>
+              <th>Boutique / Online Range</th>
+              <th>Pricing Tip</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in market_benchmarks %}
+              <tr>
+                <td><strong>{{ t_cat(m.category) }}</strong></td>
+                <td>{{ m.local_range }}</td>
+                <td><strong style="color:var(--purple-600);">{{ m.online_range }}</strong></td>
+                <td style="font-size:0.86rem;color:var(--text-muted);">{{ m.note }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

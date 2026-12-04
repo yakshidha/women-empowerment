@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>🏛️ {{ t('mod_schemes') }}</h1>
+    <p>{{ t('benefit_4_desc') }}</p>
+  </div>
+</div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="alert alert-warning" style="margin-bottom:20px;">
+      <span>⚠️ {{ t('scheme_disclaimer') }}</span>
+    </div>
+
+    <form method="GET" action="{{ url_for('modules.support_schemes') }}" class="card" style="margin-bottom:24px;">
+      <div class="grid-3" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">{{ t('btn_search') }}</label>
+          <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="MUDRA, Mahalir Thittam, NEEDS, SHG...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Support Type</label>
+          <select name="provider" class="form-control">
+            <option value="">{{ t('all_categories') }}</option>
+            {% for pt in ['Central Govt', 'Tamil Nadu Govt', 'SHG Support', 'NGO', 'Private'] %}
+              <option value="{{ pt }}" {{ 'selected' if filters.provider == pt }}>{{ t_cat(pt) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('btn_filter') }}</button>
+          <a href="{{ url_for('modules.support_schemes') }}" class="btn btn-outline btn-sm">{{ t('btn_reset') }}</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid-2">
+      {% for s in schemes %}
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge badge-purple">{{ t_cat(s['provider_type']) }}</span>
+          </div>
+          <h3 style="color:var(--purple-900);">{{ s['name_ta'] if current_lang == 'ta' else s['name_en'] }}</h3>
+          <p style="font-size:0.9rem;color:var(--text-dark);">{{ s['benefit_ta'] if current_lang == 'ta' else s['benefit_en'] }}</p>
+          <div style="background:var(--blue-50);padding:10px 12px;border-radius:10px;font-size:0.84rem;color:var(--text-muted);">
+            <strong>Eligibility:</strong> {{ s['eligibility_ta'] if current_lang == 'ta' else s['eligibility_en'] }}
+          </div>
+          <div style="margin-top:auto;padding-top:8px;">
+            <a href="{{ s['official_url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              {{ t('btn_visit_official') }} ↗
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

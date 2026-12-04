@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container dashboard-shell">
+  <aside class="dash-sidebar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="{{ current_user['profile_photo'] or '/static/images/avatar_customer.svg' }}" alt="{{ current_user['full_name'] }}"
+           style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--blue-200);">
+      <div>
+        <strong>{{ current_user['full_name'] }}</strong>
+        <div style="font-size:0.78rem;color:var(--text-muted);">{{ t('role_customer') }} • {{ t_dist(current_user['district']) }}</div>
+      </div>
+    </div>
+
+    <nav class="dash-nav">
+      <a href="{{ url_for('dashboards.customer_dashboard') }}" class="active">🏠 {{ t('dash_customer') }}</a>
+      <a href="{{ url_for('modules.products') }}">🛍️ {{ t('browse_products') }}</a>
+      <a href="{{ url_for('modules.talent_map') }}">🗺️ {{ t('search_entrepreneurs') }}</a>
+      <a href="{{ url_for('modules.products') }}">📝 {{ t('request_products') }}</a>
+      <a href="{{ url_for('modules.orders_module') }}">📦 {{ t('my_orders') }} ({{ my_orders|length }})</a>
+      <a href="{{ url_for('modules.feedback') }}">⭐ {{ t('customer_feedback') }}</a>
+    </nav>
+  </aside>
+
+  <div style="display:flex;flex-direction:column;gap:22px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="font-size:1.7rem;color:var(--purple-900);">{{ t('dash_customer') }}</h1>
+      <a href="{{ url_for('modules.products') }}" class="btn btn-primary">{{ t('browse_products') }} →</a>
+    </div>
+
+    <!-- My Orders & Live Order Status -->
+    <div class="card">
+      <h2 style="font-size:1.25rem;color:var(--purple-900);margin-bottom:14px;">{{ t('my_orders') }} & {{ t('order_status') }}</h2>
+      {% if my_orders %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{{ t('product_name') }}</th>
+                <th>{{ t('seller_info') }}</th>
+                <th>{{ t('quantity') }}</th>
+                <th>{{ t('total_amount') }}</th>
+                <th>{{ t('order_status') }}</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in my_orders %}
+                <tr>
+                  <td>#{{ o['id'] }}</td>
+                  <td><a href="{{ url_for('modules.product_detail', product_id=o['pid']) }}"><strong>{{ o['product_name'] }}</strong></a></td>
+                  <td>
+                    {{ o['seller_name'] }}
+                    {% if o['seller_verified'] == 'Approved' %}
+                      <span class="badge badge-verified">✔</span>
+                    {% endif %}
+                    <div style="font-size:0.78rem;color:var(--text-muted);">{{ t_dist(o['seller_district']) }}</div>
+                  </td>
+                  <td>{{ o['quantity'] }}</td>
+                  <td><strong>₹{{ '%.0f'|format(o['total_amount']) }}</strong></td>
+                  <td>
+                    <span class="badge {{ 'badge-verified' if o['status']=='Delivered' else ('badge-rejected' if o['status']=='Rejected' else 'badge-blue') }}">
+                      {{ t_status(o['status']) }}
+                    </span>
+                  </td>
+                  <td><a href="{{ url_for('modules.feedback') }}" class="btn btn-outline btn-sm">⭐ Rate</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted);">You haven't placed any orders yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recommended Products -->
+    <div class="card">
+      <h2 style="font-size:1.25rem;color:var(--purple-900);margin-bottom:14px;">{{ t('popular_products_title') }}</h2>
+      <div class="grid-2">
+        {% for p in recommended_products %}
+          <div class="card product-card">
+            <div class="product-img-wrap" style="height:150px;">
+              <img src="{{ p['image_path'] or '/static/images/prod_tote.svg' }}" alt="{{ p['name'] }}">
+            </div>
+            <div class="product-body">
+              <div style="display:flex;justify-content:space-between;">
+                <span class="badge badge-blue">{{ t_cat(p['category']) }}</span>
+                {% if p['seller_verified'] == 'Approved' %}
+                  <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+                {% endif %}
+              </div>
+              <strong>{{ p['name'] }}</strong>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="price-tag">₹{{ '%.0f'|format(p['price']) }}</span>
+                <a href="{{ url_for('modules.product_detail', product_id=p['id']) }}" class="btn btn-primary btn-sm">{{ t('btn_place_order') }}</a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-sm">
+  <div class="container">
+    <a href="{{ url_for('modules.products') }}" style="font-weight:700;display:inline-block;margin-bottom:16px;">← {{ t('mod_products') }}</a>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <img src="{{ product['image_path'] or '/static/images/prod_tote.svg' }}" alt="{{ product['name'] }}" style="width:100%;max-height:380px;object-fit:cover;">
+        <div style="padding:22px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-blue">{{ t_cat(product['category']) }}</span>
+            {% if product['seller_verified'] == 'Approved' %}
+              <span class="badge badge-verified">✔ {{ t('verified_badge') }}</span>
+            {% else %}
+              <span class="badge badge-pending">{{ t('not_verified_badge') }}</span>
+            {% endif %}
+          </div>
+          <h1 style="font-size:1.65rem;color:var(--purple-900);margin-bottom:8px;">{{ product['name'] }}</h1>
+          <div style="margin-bottom:14px;">
+            <span class="price-tag" style="font-size:1.6rem;">₹{{ '%.0f'|format(product['price']) }}</span>
+            <span style="color:var(--text-muted);">/ {{ product['unit'] }}</span>
+            <span style="margin-left:14px;font-weight:700;color:#d97706;">⭐ {{ avg_rating }} ({{ reviews|length }})</span>
+          </div>
+          <p style="color:var(--text-dark);margin-bottom:18px;">{{ product['description'] }}</p>
+
+          <!-- Seller Card -->
+          <div style="background:var(--purple-50);padding:16px;border-radius:12px;border:1px solid var(--purple-200);">
+            <h4 style="color:var(--purple-900);margin-bottom:8px;">{{ t('seller_info') }}</h4>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="{{ product['seller_photo'] or '/static/images/avatar_kavitha.svg' }}" alt="{{ product['seller_name'] }}"
+                   style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+              <div>
+                <strong>{{ product['seller_name'] }}</strong>
+                <div style="font-size:0.85rem;color:var(--text-muted);">{{ product['seller_locality'] }}, {{ t_dist(product['seller_district']) }}</div>
+                <div style="font-size:0.8rem;color:var(--purple-800);">{{ masked_phone }} • {{ masked_email }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Request Card -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <h2 style="font-size:1.35rem;color:var(--purple-900);margin-bottom:14px;">{{ t('btn_place_order') }}</h2>
+          {% if current_user %}
+            <form method="POST" action="{{ url_for('modules.place_order', product_id=product['id']) }}">
+              <div class="form-group">
+                <label class="form-label">{{ t('quantity') }}</label>
+                <input type="number" name="quantity" id="orderQty" value="1" min="1" max="500" class="form-control"
+                       oninput="document.getElementById('liveOrderTotal').textContent='₹' + (this.value * {{ product['price'] }}).toFixed(0)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">{{ t('delivery_address') }} *</label>
+                <textarea name="delivery_address" rows="2" class="form-control" required>{{ current_user['locality'] }}, {{ current_user['district'] }}</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">{{ t('order_notes') }}</label>
+                <input type="text" name="notes" class="form-control" placeholder="Size, colour, packaging preference...">
+              </div>
+              <div style="background:var(--pink-50);padding:12px 16px;border-radius:10px;margin-bottom:14px;display:flex;justify-content:space-between;font-weight:800;">
+                <span>{{ t('total_amount') }}</span>
+                <span id="liveOrderTotal" style="color:var(--pink-600);">₹{{ '%.0f'|format(product['price']) }}</span>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">{{ t('btn_place_order') }}</button>
+            </form>
+          {% else %}
+            <p style="color:var(--text-muted);margin-bottom:14px;">{{ t('msg_auth_required') }}</p>
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary">{{ t('nav_login') }}</a>
+          {% endif %}
+        </div>
+
+        <!-- Reviews -->
+        <div class="card">
+          <h3 style="color:var(--purple-900);margin-bottom:12px;">{{ t('customer_feedback') }} ({{ reviews|length }})</h3>
+          {% if reviews %}
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              {% for r in reviews %}
+                <div style="border-bottom:1px solid var(--purple-50);padding-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;">
+                    <strong>{{ r['customer_name'] }}</strong>
+                    <span style="color:#f59e0b;">{{ '★' * r['rating'] }}{{ '☆' * (5 - r['rating']) }}</span>
+                  </div>
+                  <p style="font-size:0.88rem;color:var(--text-dark);margin-top:4px;">{{ r['review_text'] }}</p>
+                  {% if r['suggestion_text'] %}
+                    <small style="color:var(--purple-600);">💡 {{ r['suggestion_text'] }}</small>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="color:var(--text-muted);font-size:0.9rem;">No reviews yet. Be the first to review!</p>
+          {% endif %}
+          <a href="{{ url_for('modules.feedback') }}" class="btn btn-outline btn-sm" style="margin-top:12px;">{{ t('btn_submit_review') }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
